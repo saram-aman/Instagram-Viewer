@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { Component } from 'react';
 import './App.css';
 
-class App extends React.Component<any, any> {
+class App extends Component<any, any> {
     render() {
-        return(
+        return (
             <>
-                <div className="flex items-center"> Instagram-Viewer</div>
+                <div className="flex items-center">Instagram-Viewer</div>
             </>
-        )
+        );
     }
 }
-export default App
+
+export default App;
