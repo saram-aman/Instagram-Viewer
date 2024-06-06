@@ -1,6 +1,6 @@
 from flask import Flask
 from app.config import Config
-from app.utils.db import db
+from app.utils.db import Database
 
 def create_app():
     app = Flask(__name__)
@@ -12,7 +12,5 @@ def create_app():
         from app.routes import user_routes, item_routes
         app.register_blueprint(user_routes.bp)
         app.register_blueprint(item_routes.bp)
-
-        db.create_all()
 
     return app
