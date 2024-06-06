@@ -1,17 +1,47 @@
-from app.utils.db import db
+from app.utils.db import Database
 
-class User(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(80), unique=True, nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
+db = Database()
 
-    def __repr__(self):
-        return f'<User {self.username}>'
+# SQL CREATE TABLE statements
+CREATE_TABLE_USERS = """
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL
+)
+"""
 
-class Item(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(80), nullable=False)
-    owner_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+CREATE_TABLE_ITEMS = """
+CREATE TABLE IF NOT EXISTS items (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    owner_id INTEGER REFERENCES users(id)
+)
+"""
 
-    def __repr__(self):
-        return f'<Item {self.name}>'
+# Execute the CREATE TABLE statements
+db.execute_query(CREATE_TABLE_USERS)
+db.execute_query(CREATE_TABLE_ITEMS)
+
+# Define the User and Item classes
+class User:
+    @staticmethod
+    def create(username, email):
+        query = "INSERT INTO users (username, email) VALUES (%s, %s)"
+        db.execute_query(query, (username, email))
+
+    @staticmethod
+    def get_all():
+        query = "SELECT * FROM users"
+        return db.fetch_query(query)
+
+class Item:
+    @staticmethod
+    def create(name, owner_id):
+        query = "INSERT INTO items (name, owner_id) VALUES (%s, %s)"
+        db.execute_query(query, (name, owner_id))
+
+    @staticmethod
+    def get_all():
+        query = "SELECT * FROM items"
+        return db.fetch_query(query)
