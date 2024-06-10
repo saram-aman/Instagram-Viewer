@@ -1,0 +1,9 @@
+.story {
+     width: 80px;
+     height: 80px;
+     border-radius: 50%;
+     border: 2px solid transparent;
+     background-clip: padding-box;
+     padding: 2px;
+     background-image: linear-gradient(white, white), radial-gradient(circle at top left, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+}

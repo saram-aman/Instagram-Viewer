@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
 import './Headers.css'
 import user from '../../Assets/Icons/user.jpg';
+import logo from '../../Assets/Icons/logo.jpg';
 
 interface HeadersState {
     mobileMenuOpen: boolean;
@@ -51,7 +52,7 @@ class Headers extends Component<{}, HeadersState> {
                 <div className="container mx-auto px-4 py-2 flex justify-between items-center">
                     {/* Logo */}
                     <div className="flex items-center space-x-4">
-                        <img src="logo.png" alt="Site Logo" className="h-10 w-10" />
+                        <img src={ logo } alt="Site Logo" className="h-20 w-20" />
                         { /* <span className="text-xl font-semibold text-gray-700">YourSite</span> */}
                     </div>
 
