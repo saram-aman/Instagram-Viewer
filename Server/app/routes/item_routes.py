@@ -11,3 +11,7 @@ def get_items():
 def create_item():
     # Your code to create an item goes here
     return jsonify({'message': 'Item created!'}), 201
+
+@dp.route('/update', methods=['PUT'])
+def update_item():
+
