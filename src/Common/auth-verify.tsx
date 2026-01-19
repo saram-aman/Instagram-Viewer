@@ -10,7 +10,7 @@ const parseJwt = (token: string): any => {
 }
 
 const AuthVerify = (props: any): any => {
-    let location = props.router.location()
+    const location = props.router.location()
 
     useEffect(() => {
         const userString = localStorage.getItem('user')

@@ -1,10 +1,10 @@
-const { createProxyMiddleware } = require('http-proxy-middleware');
+import { createProxyMiddleware } from 'http-proxy-middleware'
 
-module.exports = function (app) {
+export default function (app) {
     app.use(
         '/api',
         createProxyMiddleware({
-            target: 'https://www.searchapi.io',
+            target: process.env.REACT_APP_API_URL,
             changeOrigin: true,
             pathRewrite: {
                 '^/api': '/api/v1'
@@ -14,4 +14,4 @@ module.exports = function (app) {
             }
         })
     );
-};
+}
