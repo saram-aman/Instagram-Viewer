@@ -1,242 +1,260 @@
-import React, { Component, FormEvent } from 'react';
-import './Headers.css';
-
-// Icons as inline SVGs
-const SearchIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-    </svg>
-);
-
-const MenuIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <line x1="3" y1="12" x2="21" y2="12"></line>
-        <line x1="3" y1="6" x2="21" y2="6"></line>
-        <line x1="3" y1="18" x2="21" y2="18"></line>
-    </svg>
-);
-
-const XIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-    </svg>
-);
-
-const UserIcon = ({ size = 20, className = '' }) => (
-    <svg className={className} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-        <circle cx="12" cy="7" r="4"></circle>
-    </svg>
-);
-
-const LogOutIcon = ({ size = 20, className = '' }) => (
-    <svg className={className} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-        <polyline points="16 17 21 12 16 7"></polyline>
-        <line x1="21" y1="12" x2="9" y2="12"></line>
-    </svg>
-);
+import React, { useState, useEffect, useRef } from 'react';
+import { MagnifyingGlassIcon, XMarkIcon, Bars3Icon, UserIcon as UserIconOutline } from '@heroicons/react/24/outline';
+import { UserCircleIcon, ArrowRightOnRectangleIcon } from '@heroicons/react/24/solid';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
 
 interface HeadersProps {
     username: string;
     setUsername: (username: string) => void;
-    onSearch: (e: FormEvent) => void;
+    onSearch: (e: React.FormEvent) => void;
+    onFocusChange?: (focused: boolean) => void;
 }
 
-interface HeadersState {
-    mobileMenuOpen: boolean;
-    isDropdownOpen: boolean;
-}
-
-class Headers extends Component<HeadersProps, HeadersState> {
-    constructor(props: HeadersProps) {
-        super(props);
-        this.state = {
-            mobileMenuOpen: false,
-            isDropdownOpen: false,
-        };
-    }
-
-    componentDidMount() {
-        document.addEventListener('click', this.handleClickOutside);
-    }
-
-    componentWillUnmount() {
-        document.removeEventListener('click', this.handleClickOutside);
-    }
-
-    handleClickOutside = (event: MouseEvent) => {
-        const menu = document.getElementById('user-dropdown');
-        if (menu && !menu.contains(event.target as Node)) {
-            this.setState({ isDropdownOpen: false });
+const menuVariants: Variants = {
+    hidden: { opacity: 0, y: -10 },
+    visible: { 
+        opacity: 1, 
+        y: 0,
+        transition: {
+            type: 'spring' as const,
+            stiffness: 300,
+            damping: 25
         }
+    },
+    exit: { opacity: 0, y: -10 }
+};
+
+const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFocusChange }) => {
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [searchFocused, setSearchFocused] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsDropdownOpen(false);
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
+    // Focus search input when search is clicked on mobile
+    const handleMobileSearchClick = () => {
+        setMobileMenuOpen(false);
+        setSearchFocused(true);
+        setTimeout(() => {
+            searchInputRef.current?.focus();
+        }, 100);
     };
 
-    toggleMobileMenu = () => {
-        this.setState((prevState) => ({
-            mobileMenuOpen: !prevState.mobileMenuOpen,
-        }));
+    const handleSearchFocus = () => {
+        setSearchFocused(true);
+        onFocusChange?.(true);
     };
 
-    toggleDropdown = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-        event.stopPropagation();
-        this.setState((prevState) => ({
-            isDropdownOpen: !prevState.isDropdownOpen,
-        }));
+    const handleSearchBlur = () => {
+        setSearchFocused(false);
+        onFocusChange?.(false);
     };
 
-    render() {
-        const { mobileMenuOpen, isDropdownOpen } = this.state;
-        const { username, setUsername, onSearch } = this.props;
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        onSearch(e);
+    };
 
-        return (
-            <header className="bg-white shadow-sm sticky top-0 z-10">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between h-16">
-                        <div className="flex-1 flex items-center justify-between">
-                            <div className="flex-shrink-0 flex items-center">
-                                <h1 className="text-2xl font-bold text-pink-600">InstaView</h1>
-                            </div>
+    return (
+        <header className="bg-white shadow-sm sticky top-0 z-50">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between h-16">
+                    {/* Logo */}
+                    <div className="flex items-center">
+                        <div className="flex-shrink-0 flex items-center">
+                            <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent">
+                                InstaView
+                            </span>
+                        </div>
+                    </div>
 
-                            {/* Search Form - Desktop */}
-                            <div className="hidden md:flex-1 md:flex md:justify-center px-4">
-                                <form onSubmit={onSearch} className="w-full max-w-xl">
-                                    <div className="relative">
-                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                            <SearchIcon />
-                                        </div>
-                                        <input
-                                            type="text"
-                                            value={username}
-                                            onChange={(e) => setUsername(e.target.value)}
-                                            className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 sm:text-sm"
-                                            placeholder="Search Instagram username..."
-                                        />
-                                    </div>
-                                </form>
-                            </div>
-
-                            {/* User Dropdown */}
-                            <div className="hidden md:ml-4 md:flex-shrink-0 md:flex md:items-center">
-                                <div className="relative" id="user-dropdown">
+                    {/* Search Bar - Desktop */}
+                    <div className="hidden md:flex flex-1 items-center justify-center px-8">
+                        <div className="w-full max-w-xl">
+                            <form onSubmit={handleSubmit} className="relative">
+                                <div className="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
+                                    <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                                </div>
+                                <input
+                                    ref={searchInputRef}
+                                    id="search"
+                                    name="search"
+                                    className={`block w-full pl-10 pr-3 py-2 border ${searchFocused ? 'border-purple-500' : 'border-gray-300'} rounded-full bg-gray-50 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent sm:text-sm transition-colors duration-200`}
+                                    placeholder="Search profiles..."
+                                    type="search"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    onFocus={handleSearchFocus}
+                                    onBlur={handleSearchBlur}
+                                />
+                                {username && (
                                     <button
                                         type="button"
-                                        className="flex text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500"
-                                        onClick={() => this.setState({ isDropdownOpen: !isDropdownOpen })}
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                        onClick={() => {
+                                            setUsername('');
+                                            searchInputRef.current?.focus();
+                                        }}
                                     >
-                                        <span className="sr-only">Open user menu</span>
-                                        <div className="h-8 w-8 rounded-full bg-pink-100 flex items-center justify-center text-pink-600">
-                                            <UserIcon />
-                                        </div>
+                                        <XMarkIcon className="h-5 w-5 text-gray-400 hover:text-gray-500" aria-hidden="true" />
                                     </button>
-                                    {isDropdownOpen && (
-                                        <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
-                                            <a
-                                                href="#"
-                                                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center"
-                                                role="menuitem"
-                                            >
-                                                <span className="flex items-center">
-                                                    <span className="mr-2">
-                                                        <UserIcon size={16} />
-                                                    </span>
-                                                    Profile
-                                                </span>
-                                            </a>
-                                            <a
-                                                href="#"
-                                                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center"
-                                                role="menuitem"
-                                            >
-                                                <span className="flex items-center">
-                                                    <span className="mr-2">
-                                                        <LogOutIcon size={16} />
-                                                    </span>
-                                                    Sign out
-                                                </span>
-                                            </a>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
+                                )}
+                            </form>
+                        </div>
+                    </div>
+
+                    {/* Right side navigation */}
+                    <div className="flex items-center">
+                        {/* Mobile menu button */}
+                        <div className="md:hidden mr-2">
+                            <button
+                                type="button"
+                                className="bg-white p-2 rounded-full text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+                                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            >
+                                <span className="sr-only">Open menu</span>
+                                <Bars3Icon className="h-6 w-6" aria-hidden="true" />
+                            </button>
                         </div>
 
-                        {/* Mobile menu button */}
-                        <div className="flex items-center md:hidden">
+                        {/* Search button - Mobile */}
+                        <div className="md:hidden mr-2">
                             <button
-                                onClick={() => this.setState({ mobileMenuOpen: !mobileMenuOpen })}
-                                className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-pink-500"
+                                type="button"
+                                className="bg-white p-2 rounded-full text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+                                onClick={handleMobileSearchClick}
                             >
-                                <span className="sr-only">Open main menu</span>
-                                {mobileMenuOpen ? (
-                                    <XIcon />
-                                ) : (
-                                    <MenuIcon />
-                                )}
+                                <span className="sr-only">Search</span>
+                                <MagnifyingGlassIcon className="h-6 w-6" aria-hidden="true" />
                             </button>
+                        </div>
+
+                        {/* Profile dropdown */}
+                        <div className="ml-4 relative flex-shrink-0" ref={dropdownRef}>
+                            <div>
+                                <button
+                                    type="button"
+                                    className="bg-white rounded-full flex text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+                                    id="user-menu"
+                                    aria-expanded="false"
+                                    aria-haspopup="true"
+                                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                >
+                                    <span className="sr-only">Open user menu</span>
+                                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white">
+                                        <UserCircleIcon className="h-6 w-6" />
+                                    </div>
+                                </button>
+                            </div>
+
+                            <AnimatePresence>
+                                {isDropdownOpen && (
+                                    <motion.div
+                                        initial="hidden"
+                                        animate="visible"
+                                        exit="exit"
+                                        variants={menuVariants}
+                                        className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                        role="menu"
+                                        aria-orientation="vertical"
+                                        aria-labelledby="user-menu"
+                                    >
+                                        <div className="py-1" role="none">
+                                            <a
+                                                href="#"
+                                                className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                                role="menuitem"
+                                            >
+                                                <UserIconOutline className="mr-3 h-5 w-5 text-gray-400" />
+                                                Your Profile
+                                            </a>
+                                            <a
+                                                href="#"
+                                                className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                                role="menuitem"
+                                            >
+                                                <svg className="mr-3 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                                Settings
+                                            </a>
+                                            <a
+                                                href="#"
+                                                className="flex items-center px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                                                role="menuitem"
+                                            >
+                                                <ArrowRightOnRectangleIcon className="mr-3 h-5 w-5 text-red-400" />
+                                                Sign out
+                                            </a>
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                {/* Mobile menu */}
-                {mobileMenuOpen && (
-                    <div className="md:hidden border-t border-gray-200">
-                        <div className="px-2 pt-2 pb-3 space-y-1">
-                            <form onSubmit={onSearch} className="px-2">
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <SearchIcon />
-                                    </div>
-                                    <input
-                                        type="text"
-                                        value={username}
-                                        onChange={(e) => setUsername(e.target.value)}
-                                        className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 sm:text-sm"
-                                        placeholder="Search Instagram username..."
-                                    />
-                                </div>
-                            </form>
-                        </div>
-                        <div className="pt-4 pb-3 border-t border-gray-200">
-                            <div className="flex items-center px-4">
-                                <div className="flex-shrink-0">
-                                    <div className="h-10 w-10 rounded-full bg-pink-100 flex items-center justify-center">
-                                        <UserIcon size={20} />
-                                    </div>
-                                </div>
-                                <div className="ml-3">
-                                    <div className="text-base font-medium text-gray-800">Guest User</div>
-                                    <div className="text-sm font-medium text-gray-500">Search profiles to view</div>
-                                </div>
+            {/* Mobile search bar */}
+            <AnimatePresence>
+                {searchFocused && (
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="md:hidden px-4 pb-4"
+                    >
+                        <form onSubmit={handleSubmit} className="relative">
+                            <div className="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
+                                <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
                             </div>
-                            <div className="mt-3 space-y-1">
-                                <a
-                                    href="#"
-                                    className="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100 flex items-center"
+                            <input
+                                ref={searchInputRef}
+                                id="mobile-search"
+                                name="mobile-search"
+                                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent sm:text-sm"
+                                placeholder="Search profiles..."
+                                type="search"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                onFocus={handleSearchFocus}
+                                onBlur={handleSearchBlur}
+                                autoFocus
+                            />
+                            {username && (
+                                <button
+                                    type="button"
+                                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                    onClick={() => {
+                                        setUsername('');
+                                        searchInputRef.current?.focus();
+                                    }}
                                 >
-                                    <div className="flex items-center">
-                                        <UserIcon size={20} />
-                                        <span className="ml-2">Your Profile</span>
-                                    </div>
-                                </a>
-                                <a
-                                    href="#"
-                                    className="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100 flex items-center"
-                                >
-                                    <div className="flex items-center">
-                                        <LogOutIcon />
-                                        <span className="ml-2">Sign out</span>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+                                    <XMarkIcon className="h-5 w-5 text-gray-400 hover:text-gray-500" aria-hidden="true" />
+                                </button>
+                            )}
+                        </form>
+                    </motion.div>
                 )}
-            </header>
-        );
-    }
-}
+            </AnimatePresence>
+        </header>
+    );
+};
 
-export default Headers;
+export default Header;

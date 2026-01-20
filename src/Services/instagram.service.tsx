@@ -5,6 +5,8 @@ import API_CONFIG from '../config/api.config';
 interface InstagramApiResponse {
   data: InstagramSearchResult;
   status: string;
+  message?: string;
+  error?: string;
 }
 
 class InstagramService {
@@ -18,12 +20,20 @@ class InstagramService {
   });
   async searchProfile(username: string): Promise<{ profile: InstagramProfile; posts: any[] }> {
     try {
-      const response = await this.axiosInstance.get<InstagramApiResponse>('/profile', {
-        params: { username }
+      const response = await this.axiosInstance.get<InstagramApiResponse>('/user', {
+        params: { 
+          username,
+          depth: '1',  // Only fetch basic profile info
+          count: '12'  // Number of posts to fetch
+        }
       });
       
+      if (response.status !== 200) {
+        throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+      }
+      
       if (response.data.status !== 'success') {
-        throw new Error('Failed to fetch profile');
+        throw new Error(`API returned error: ${response.data.message || 'Unknown error'}`);
       }
       
       return {
