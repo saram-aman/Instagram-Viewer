@@ -80,22 +80,23 @@ function App() {
                 display_url: post.permalink, // Using permalink as fallback for display_url
                 is_video: post.is_video,
                 video_url: post.permalink,
-                video_view_count: 0, // Not provided in the response
+                video_view_count: 0,
                 edge_media_preview_like: {
-                    count: 0 // Not provided in the response
+                    count: 0
                 },
                 edge_media_to_comment: {
-                    count: 0 // Not provided in the response
+                    count: 0
                 },
                 edge_media_to_caption: {
                     edges: []
                 },
-                taken_at_timestamp: 0, // Not provided in the response
+                taken_at_timestamp: 0,
                 owner: {
-                    id: '', // Not provided in the response
+                    id: post.owner?.id || '',
                     username: profileData.username,
                     profile_pic_url: profileData.avatar_hd || profileData.avatar
-                }
+                },
+                permalink: post.permalink // Add this line to include the required permalink
             })));
 
         } catch (err) {

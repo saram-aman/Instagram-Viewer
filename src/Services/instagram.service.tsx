@@ -1,12 +1,44 @@
 import axios from 'axios';
-import { InstagramProfile, InstagramSearchResult } from '../types/instagram';
+import { InstagramProfile, InstagramPost } from '../types/instagram';
 import API_CONFIG from '../config/api.config';
 
-interface InstagramApiResponse {
-  data: InstagramSearchResult;
+interface ApiResponse<T> {
+  data: T;
   status: string;
   message?: string;
   error?: string;
+}
+
+interface ProfileResponse {
+  user: {
+    id: string;
+    username: string;
+    full_name: string;
+    biography: string;
+    profile_pic_url: string;
+    profile_pic_url_hd: string;
+    edge_followed_by: { count: number };
+    edge_follow: { count: number };
+    edge_owner_to_timeline_media: {
+      count: number;
+      page_info: {
+        has_next_page: boolean;
+        end_cursor: string | null;
+      };
+      edges: Array<{
+        node: InstagramPost;
+      }>;
+    };
+    is_verified: boolean;
+    is_private: boolean;
+    external_url?: string;
+  };
+}
+
+interface PostsResponse {
+  items: InstagramPost[];
+  more_available: boolean;
+  next_max_id?: string;
 }
 
 class InstagramService {
@@ -18,27 +50,26 @@ class InstagramService {
       'Content-Type': 'application/json'
     }
   });
-  async searchProfile(username: string): Promise<{ profile: InstagramProfile; posts: any[] }> {
+
+  async searchProfile(username: string): Promise<{ profile: InstagramProfile; posts: InstagramPost[] }> {
     try {
-      const response = await this.axiosInstance.get<InstagramApiResponse>('/user', {
-        params: { 
-          username,
-          depth: '1',  // Only fetch basic profile info
-          count: '12'  // Number of posts to fetch
-        }
+      // Get profile data
+      const profileResponse = await this.axiosInstance.post<ApiResponse<ProfileResponse>>('/profile', {
+        username
       });
-      
-      if (response.status !== 200) {
-        throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+
+      if (profileResponse.status !== 200) {
+        throw new Error(`API Error: ${profileResponse.status} - ${profileResponse.statusText}`);
       }
+
+      const profileData = profileResponse.data.data.user;
       
-      if (response.data.status !== 'success') {
-        throw new Error(`API returned error: ${response.data.message || 'Unknown error'}`);
-      }
-      
+      // Get posts
+      const postsResponse = await this.getUserPosts(username);
+
       return {
-        profile: this.mapToInstagramProfile(response.data.data),
-        posts: response.data.data.posts || []
+        profile: this.mapToInstagramProfile(profileData),
+        posts: postsResponse.items || []
       };
     } catch (error) {
       console.error('Error fetching Instagram profile:', error);
@@ -46,44 +77,72 @@ class InstagramService {
     }
   }
 
-  async getProfile(userId: string): Promise<InstagramProfile> {
+  private async getUserPosts(username: string, maxId = ''): Promise<PostsResponse> {
     try {
-      const response = await this.axiosInstance.get<InstagramApiResponse>('/profile', {
-        params: { user_id: userId }
+      const response = await this.axiosInstance.post<ApiResponse<PostsResponse>>('/posts', {
+        username,
+        maxId
       });
-      
-      if (response.data.status !== 'success') {
-        throw new Error('Failed to fetch profile');
+
+      if (response.status !== 200) {
+        throw new Error(`API Error: ${response.status} - ${response.statusText}`);
       }
-      
-      return this.mapToInstagramProfile(response.data.data);
+
+      return response.data.data;
     } catch (error) {
-      console.error('Error fetching Instagram profile:', error);
-      throw new Error('Failed to fetch Instagram profile. Please try again later.');
+      console.error('Error fetching Instagram posts:', error);
+      return { items: [], more_available: false };
+    }
+  }
+
+  async getProfile(username: string): Promise<InstagramProfile> {
+    try {
+      const response = await this.axiosInstance.post<ApiResponse<ProfileResponse>>('/profile', {
+        username
+      });
+
+      if (response.status !== 200) {
+        throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+      }
+
+      return this.mapToInstagramProfile(response.data.data.user);
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      throw new Error('Failed to fetch profile');
     }
   }
 
   private mapToInstagramProfile(data: any): InstagramProfile {
     return {
-      id: data.id || '',
-      username: data.username || '',
-      full_name: data.full_name || '',
+      id: data.id,
+      username: data.username,
+      name: data.full_name || data.username,
+      full_name: data.full_name || data.username,
+      avatar: data.profile_pic_url,
+      avatar_hd: data.profile_pic_url_hd || data.profile_pic_url,
       biography: data.biography || '',
-      external_url: data.external_url || '',
-      is_verified: data.is_verified || false,
+      followers: data.edge_followed_by?.count || data.followers || 0,
+      following: data.edge_follow?.count || data.following || 0,
+      posts: data.edge_owner_to_timeline_media?.count || data.media_count || 0,
       is_private: data.is_private || false,
+      is_verified: data.is_verified || false,
       is_business: data.is_business || false,
-      profile_pic_url: data.profile_pic_url || '',
-      media_count: data.media_count || 0,
-      follower_count: data.follower_count || 0,
-      following_count: data.following_count || 0,
-      website: data.website || '',
-      avatar: data.profile_pic_url || '',
-      avatar_hd: data.profile_pic_url_hd || data.profile_pic_url || '',
-      followers: data.follower_count || 0,
-      following: data.following_count || 0,
-      posts: data.media_count || 0,
-      name: data.full_name || ''
+      website: data.external_url || data.website || '',
+      external_url: data.external_url || data.website || '',
+      media_count: data.edge_owner_to_timeline_media?.count || data.media_count || 0,
+      follower_count: data.edge_followed_by?.count || data.followers || 0,
+      following_count: data.edge_follow?.count || data.following || 0,
+      profile_pic_url: data.profile_pic_url,
+      edge_owner_to_timeline_media: data.edge_owner_to_timeline_media || {
+        count: data.media_count || 0,
+        page_info: {
+          has_next_page: false,
+          end_cursor: null
+        },
+        edges: []
+      },
+      edge_followed_by: data.edge_followed_by || { count: data.followers || 0 },
+      edge_follow: data.edge_follow || { count: data.following || 0 }
     };
   }
 }

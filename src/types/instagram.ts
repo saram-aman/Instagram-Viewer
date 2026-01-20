@@ -73,6 +73,7 @@ export interface InstagramPost {
         username: string;
         profile_pic_url: string;
     };
+    permalink: string;
 }
 
 export interface InstagramStory {
