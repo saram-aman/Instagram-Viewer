@@ -51,37 +51,50 @@ function App() {
             console.log("API Response:", { profile: profileData, posts: postsData });
             
             // Update profile data with all required properties
-            setProfile({
+            const profile: InstagramProfile = {
                 id: profileData.id || '',
                 username: profileData.username,
-                name: profileData.name,
-                avatar: profileData.avatar,
-                avatar_hd: profileData.avatar_hd || profileData.avatar,
-                followers: profileData.followers,
-                following: profileData.following,
-                posts: profileData.posts,
-                is_business: profileData.is_business || false,
-                is_private: profileData.is_private,
+                name: profileData.full_name || profileData.username,
+                full_name: profileData.full_name || profileData.username,
+                avatar: profileData.avatar || '',
+                avatar_hd: profileData.avatar_hd || profileData.avatar || '',
+                followers: profileData.follower_count || 0,
+                following: profileData.following_count || 0,
+                posts: profileData.posts || 0,
+                is_business: false, // Default value, update if available
+                is_private: profileData.is_private || false,
                 is_verified: profileData.is_verified || false,
                 website: profileData.website,
                 biography: profileData.biography,
                 external_url: profileData.external_url,
-                media_count: profileData.media_count || 0,
+                media_count: profileData.posts || 0,
                 follower_count: profileData.follower_count || 0,
                 following_count: profileData.following_count || 0,
-                full_name: profileData.full_name || profileData.username,
-                profile_pic_url: profileData.avatar,
-                // Add the missing required properties
-                profile_pic_url_hd: profileData.avatar_hd || profileData.avatar,
+                profile_pic_url: profileData.avatar || '',
+                profile_pic_url_hd: profileData.avatar_hd || profileData.avatar || '',
                 edge_owner_to_timeline_media: {
                     count: profileData.posts || 0,
                     page_info: {
                         has_next_page: false,
                         end_cursor: null
                     },
-                    edges: [] // You might want to map postsData to this array if available
+                    edges: postsData.map(post => ({
+                        node: {
+                            ...post,
+                            edge_media_preview_like: {
+                                count: 0 // Default value, update if available
+                            },
+                            edge_media_to_comment: {
+                                count: 0 // Default value, update if available
+                            },
+                            is_video: post.is_video || false,
+                            video_url: post.video_url || ''
+                        }
+                    }))
                 }
-            });
+            };
+            
+            setProfile(profile);
 
             // Update posts
             setPosts(postsData.map(post => ({

@@ -153,28 +153,23 @@ class InstagramService {
       id: data.id,
       username: data.username,
       name: data.full_name || data.username,
+      full_name: data.full_name || data.username,
       avatar: data.profile_pic_url || '',
       avatar_hd: data.profile_pic_url_hd || data.profile_pic_url || '',
       followers: data.edge_followed_by?.count || 0,
       following: data.edge_follow?.count || 0,
       posts: data.edge_owner_to_timeline_media?.count || 0,
-      is_business: false,
+      is_business: data.is_business || false,
       is_private: data.is_private || false,
       is_verified: data.is_verified || false,
-      profile_pic_url: data.profile_pic_url || '',
-      profile_pic_url_hd: data.profile_pic_url_hd || data.profile_pic_url || '',
+      website: data.website,
+      biography: data.biography,
+      external_url: data.external_url,
       media_count: data.edge_owner_to_timeline_media?.count || 0,
       follower_count: data.edge_followed_by?.count || 0,
       following_count: data.edge_follow?.count || 0,
-      full_name: data.full_name || data.username,
-      biography: data.biography || '',
-      external_url: data.external_url || '',
-      edge_followed_by: {
-        count: data.edge_followed_by?.count || 0
-      },
-      edge_follow: {
-        count: data.edge_follow?.count || 0
-      },
+      profile_pic_url: data.profile_pic_url || '',
+      profile_pic_url_hd: data.profile_pic_url_hd || data.profile_pic_url || '',
       edge_owner_to_timeline_media: {
         count: data.edge_owner_to_timeline_media?.count || 0,
         page_info: data.edge_owner_to_timeline_media?.page_info || { 

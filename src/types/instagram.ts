@@ -141,42 +141,17 @@ export interface InstagramProfile {
     following: number;
     posts: number;
     is_business: boolean;
-    is_private?: boolean;
-    is_verified?: boolean;
-    profile_pic_url_hd: string;
+    is_private: boolean;
+    is_verified: boolean;
+    website?: string;
+    biography?: string;
+    external_url?: string;
     media_count: number;
     follower_count: number;
     following_count: number;
     full_name: string;
-    website?: string;
-    biography?: string;
-    external_url?: string;
-    mutual_followed_by?: {
-        count: number;
-        nodes: Array<{
-            id: string;
-            username: string;
-        }>;
-    };
-    edge_followed_by?: {
-        count: number;
-    };
-    edge_follow?: {
-        count: number;
-    };
-    edge_mutual_followed_by?: {
-        count: number;
-        edges: Array<{
-            node: {
-                id: string;
-                username: string;
-                profile_pic_url: string;
-            };
-        }>;
-    };
     profile_pic_url: string;
-
-    // Posts
+    profile_pic_url_hd: string;
     edge_owner_to_timeline_media: {
         count: number;
         page_info: {
@@ -187,8 +162,6 @@ export interface InstagramProfile {
             node: InstagramPost;
         }>;
     };
-
-    // Reels
     edge_felix_video_timeline?: {
         count: number;
         page_info: {
@@ -200,7 +173,6 @@ export interface InstagramProfile {
         }>;
     };
 
-    // Highlights
     edge_highlight_reels?: {
         count: number;
         edges: Array<{
@@ -208,7 +180,6 @@ export interface InstagramProfile {
         }>;
     };
 
-    // Tagged Posts
     edge_user_to_photos_of_you?: {
         count: number;
         page_info: {
@@ -220,7 +191,6 @@ export interface InstagramProfile {
         }>;
     };
 
-    // Discover Media
     edge_web_discover_media?: {
         count: number;
         edges: Array<{
@@ -228,7 +198,6 @@ export interface InstagramProfile {
         }>;
     };
 
-    // Saved Posts
     edge_saved_media?: {
         count: number;
         page_info: {
@@ -240,7 +209,6 @@ export interface InstagramProfile {
         }>;
     };
 
-    // Collections
     edge_media_collections?: {
         count: number;
         page_info: {
