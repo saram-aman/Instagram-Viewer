@@ -2,13 +2,6 @@ import axios from 'axios';
 import { InstagramProfile, InstagramPost } from '../types/instagram';
 import API_CONFIG from '../config/api.config';
 
-interface ApiResponse<T> {
-  data: T;
-  status: string;
-  message?: string;
-  error?: string;
-}
-
 interface ProfileResponse {
   user: {
     id: string;
