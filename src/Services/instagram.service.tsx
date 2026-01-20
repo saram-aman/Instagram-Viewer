@@ -83,16 +83,20 @@ class InstagramService {
 
   private async getUserPosts(username: string, maxId = ''): Promise<PostsResponse> {
     try {
-      const response = await this.axiosInstance.post<ApiResponse<PostsResponse>>('/posts', {
+      const response = await this.axiosInstance.post<{ result: { items: InstagramPost[] } }>('/posts', {
         username,
         maxId
       });
 
       if (response.status !== 200) {
-        throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+        throw new Error(`API Error: ${response.status} - ${JSON.stringify(response.data)}`);
       }
 
-      return response.data.data;
+      // Return the posts from result or an empty array if not available
+      return {
+        items: response.data.result?.items || [],
+        more_available: false
+      };
     } catch (error) {
       console.error('Error fetching Instagram posts:', error);
       return { items: [], more_available: false };
