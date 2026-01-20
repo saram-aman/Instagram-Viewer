@@ -118,49 +118,70 @@ class InstagramService {
   }
 
   private mapToInstagramProfile(data: any): InstagramProfile {
+    // Helper function to map posts
+    const mapPosts = (edges: any[] = []) => {
+      return edges.map(edge => ({
+        node: {
+          id: edge.node?.id || '',
+          shortcode: edge.node?.shortcode || '',
+          display_url: edge.node?.display_url || edge.node?.thumbnail_src || '',
+          thumbnail_src: edge.node?.thumbnail_src || edge.node?.display_url || '',
+          is_video: edge.node?.is_video || false,
+          video_url: edge.node?.video_url || '',
+          video_view_count: edge.node?.video_view_count || 0,
+          edge_media_preview_like: {
+            count: edge.node?.edge_media_preview_like?.count || 0
+          },
+          edge_media_to_comment: {
+            count: edge.node?.edge_media_to_comment?.count || 0
+          },
+          edge_media_to_caption: {
+            edges: edge.node?.edge_media_to_caption?.edges || []
+          },
+          taken_at_timestamp: edge.node.taken_at_timestamp || 0,
+          owner: {
+            id: edge.node.owner?.id || data.id,
+            username: edge.node.owner?.username || data.username,
+            profile_pic_url: edge.node.owner?.profile_pic_url || data.profile_pic_url
+          },
+          permalink: edge.node.permalink || `https://instagram.com/p/${edge.node.shortcode || ''}`
+        }
+      }));
+    };
+
     return {
       id: data.id,
       username: data.username,
       name: data.full_name || data.username,
-      full_name: data.full_name || data.username,
-      avatar: data.profile_pic_url,
-      avatar_hd: data.profile_pic_url_hd || data.profile_pic_url,
-      biography: data.biography || '',
-      followers: data.edge_followed_by?.count || data.followers || 0,
-      following: data.edge_follow?.count || data.following || 0,
-      posts: data.edge_owner_to_timeline_media?.count || data.media_count || 0,
+      avatar: data.profile_pic_url || '',
+      avatar_hd: data.profile_pic_url_hd || data.profile_pic_url || '',
+      followers: data.edge_followed_by?.count || 0,
+      following: data.edge_follow?.count || 0,
+      posts: data.edge_owner_to_timeline_media?.count || 0,
+      is_business: false,
       is_private: data.is_private || false,
       is_verified: data.is_verified || false,
-      is_business: data.is_business || false,
-      website: data.external_url || data.website || '',
-      external_url: data.external_url || data.website || '',
-      media_count: data.edge_owner_to_timeline_media?.count || data.media_count || 0,
-      follower_count: data.edge_followed_by?.count || data.followers || 0,
-      following_count: data.edge_follow?.count || data.following || 0,
-      profile_pic_url: data.profile_pic_url,
-      edge_owner_to_timeline_media: data.edge_owner_to_timeline_media || {
-        count: data.media_count || 0,
-        page_info: {
-          has_next_page: false,
-          end_cursor: null
+      profile_pic_url: data.profile_pic_url || '',
+      profile_pic_url_hd: data.profile_pic_url_hd || data.profile_pic_url || '',
+      media_count: data.edge_owner_to_timeline_media?.count || 0,
+      follower_count: data.edge_followed_by?.count || 0,
+      following_count: data.edge_follow?.count || 0,
+      full_name: data.full_name || data.username,
+      biography: data.biography || '',
+      external_url: data.external_url || '',
+      edge_followed_by: {
+        count: data.edge_followed_by?.count || 0
+      },
+      edge_follow: {
+        count: data.edge_follow?.count || 0
+      },
+      edge_owner_to_timeline_media: {
+        count: data.edge_owner_to_timeline_media?.count || 0,
+        page_info: data.edge_owner_to_timeline_media?.page_info || { 
+          has_next_page: false, 
+          end_cursor: null 
         },
-        edges: data.edge_owner_to_timeline_media?.edges || []
-      },
-      edge_followed_by: data.edge_followed_by || { count: data.followers || 0 },
-      edge_follow: data.edge_follow || { count: data.following || 0 },
-      // Add these fields to support reels, highlights, and tags
-      edge_felix_video_timeline: data.edge_felix_video_timeline || {
-        count: 0,
-        page_info: { has_next_page: false, end_cursor: null },
-        edges: []
-      },
-      edge_highlight_reels: data.edge_highlight_reels || {
-        count: 0,
-        edges: []
-      },
-      edge_web_discover_media: data.edge_web_discover_media || {
-        count: 0,
-        edges: []
+        edges: mapPosts(data.edge_owner_to_timeline_media?.edges || [])
       }
     };
   }

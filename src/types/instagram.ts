@@ -143,6 +143,7 @@ export interface InstagramProfile {
     is_business: boolean;
     is_private?: boolean;
     is_verified?: boolean;
+    profile_pic_url_hd: string;
     media_count: number;
     follower_count: number;
     following_count: number;
@@ -176,7 +177,7 @@ export interface InstagramProfile {
     profile_pic_url: string;
 
     // Posts
-    edge_owner_to_timeline_media?: {
+    edge_owner_to_timeline_media: {
         count: number;
         page_info: {
             has_next_page: boolean;

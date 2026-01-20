@@ -52,11 +52,11 @@ function App() {
             
             // Update profile data with all required properties
             setProfile({
-                id: profileData.id || '', // Add default empty string for id
+                id: profileData.id || '',
                 username: profileData.username,
                 name: profileData.name,
                 avatar: profileData.avatar,
-                avatar_hd: profileData.avatar_hd || profileData.avatar, // Fallback to avatar if avatar_hd is not available
+                avatar_hd: profileData.avatar_hd || profileData.avatar,
                 followers: profileData.followers,
                 following: profileData.following,
                 posts: profileData.posts,
@@ -69,8 +69,18 @@ function App() {
                 media_count: profileData.media_count || 0,
                 follower_count: profileData.follower_count || 0,
                 following_count: profileData.following_count || 0,
-                full_name: profileData.full_name || profileData.username, // Fallback to username if full_name is not available
-                profile_pic_url: profileData.avatar // Add profile_pic_url which is required by InstagramProfile
+                full_name: profileData.full_name || profileData.username,
+                profile_pic_url: profileData.avatar,
+                // Add the missing required properties
+                profile_pic_url_hd: profileData.avatar_hd || profileData.avatar,
+                edge_owner_to_timeline_media: {
+                    count: profileData.posts || 0,
+                    page_info: {
+                        has_next_page: false,
+                        end_cursor: null
+                    },
+                    edges: [] // You might want to map postsData to this array if available
+                }
             });
 
             // Update posts
