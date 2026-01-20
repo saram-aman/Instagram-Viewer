@@ -173,6 +173,9 @@ export interface InstagramProfile {
             };
         }>;
     };
+    profile_pic_url: string;
+
+    // Posts
     edge_owner_to_timeline_media?: {
         count: number;
         page_info: {
@@ -183,6 +186,48 @@ export interface InstagramProfile {
             node: InstagramPost;
         }>;
     };
+
+    // Reels
+    edge_felix_video_timeline?: {
+        count: number;
+        page_info: {
+            has_next_page: boolean;
+            end_cursor: string | null;
+        };
+        edges: Array<{
+            node: InstagramReel;
+        }>;
+    };
+
+    // Highlights
+    edge_highlight_reels?: {
+        count: number;
+        edges: Array<{
+            node: InstagramHighlight;
+        }>;
+    };
+
+    // Tagged Posts
+    edge_user_to_photos_of_you?: {
+        count: number;
+        page_info: {
+            has_next_page: boolean;
+            end_cursor: string | null;
+        };
+        edges: Array<{
+            node: InstagramPost;
+        }>;
+    };
+
+    // Discover Media
+    edge_web_discover_media?: {
+        count: number;
+        edges: Array<{
+            node: InstagramPost;
+        }>;
+    };
+
+    // Saved Posts
     edge_saved_media?: {
         count: number;
         page_info: {
@@ -193,6 +238,8 @@ export interface InstagramProfile {
             node: InstagramPost;
         }>;
     };
+
+    // Collections
     edge_media_collections?: {
         count: number;
         page_info: {
@@ -212,5 +259,4 @@ export interface InstagramProfile {
             };
         }>;
     };
-    profile_pic_url: string;
 }

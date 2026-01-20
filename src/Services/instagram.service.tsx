@@ -144,10 +144,24 @@ class InstagramService {
           has_next_page: false,
           end_cursor: null
         },
-        edges: []
+        edges: data.edge_owner_to_timeline_media?.edges || []
       },
       edge_followed_by: data.edge_followed_by || { count: data.followers || 0 },
-      edge_follow: data.edge_follow || { count: data.following || 0 }
+      edge_follow: data.edge_follow || { count: data.following || 0 },
+      // Add these fields to support reels, highlights, and tags
+      edge_felix_video_timeline: data.edge_felix_video_timeline || {
+        count: 0,
+        page_info: { has_next_page: false, end_cursor: null },
+        edges: []
+      },
+      edge_highlight_reels: data.edge_highlight_reels || {
+        count: 0,
+        edges: []
+      },
+      edge_web_discover_media: data.edge_web_discover_media || {
+        count: 0,
+        edges: []
+      }
     };
   }
 }

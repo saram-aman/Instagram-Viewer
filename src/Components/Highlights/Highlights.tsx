@@ -1,14 +1,54 @@
-import { Component } from 'react';
-import './Highlights.css';
+import React from 'react';
+import { InstagramHighlight } from '../../types/instagram';
 
-class Highlights extends Component<any, any> {
-    render() {
-        return (
-            <>
-                <div className="flex items-center">Instagram-Viewer</div>
-            </>
-        );
-    }
+interface HighlightsProps {
+  highlights: InstagramHighlight[];
+  loading?: boolean;
 }
+
+const Highlights: React.FC<HighlightsProps> = ({ highlights, loading = false }) => {
+  if (loading) {
+    return (
+      <div className="flex space-x-6 overflow-x-auto py-4 px-4 -mx-4">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="flex-shrink-0 flex flex-col items-center space-y-2">
+            <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-yellow-400 to-pink-500 p-0.5">
+              <div className="bg-white p-0.5 rounded-full h-full w-full flex items-center justify-center">
+                <div className="w-full h-full rounded-full bg-gray-200 animate-pulse"></div>
+              </div>
+            </div>
+            <div className="h-4 w-16 bg-gray-200 rounded animate-pulse"></div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (!highlights || highlights.length === 0) {
+    return null; // Don't render anything if no highlights
+  }
+
+  return (
+    <div className="flex space-x-6 overflow-x-auto py-4 px-4 -mx-4 scrollbar-hide">
+      {highlights.map((highlight) => (
+        <div key={highlight.id} className="flex-shrink-0 flex flex-col items-center space-y-2">
+          <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-yellow-400 to-pink-500 p-0.5">
+            <div className="bg-white p-0.5 rounded-full h-full w-full flex items-center justify-center">
+              <img
+                src={highlight.cover_media?.thumbnail_src || '/default-highlight.jpg'}
+                alt={highlight.title || 'Highlight'}
+                className="w-full h-full rounded-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+          <span className="text-xs text-gray-700 truncate w-20 text-center">
+            {highlight.title || 'Highlight'}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 export default Highlights;
