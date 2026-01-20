@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import './Tags.css';
 
 class Tags extends Component<any, any> {

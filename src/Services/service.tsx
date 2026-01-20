@@ -1,5 +1,3 @@
-import React from 'react';
-
 class DataService {
     Register(data: any): Promise<any> {
         return Promise.resolve(data);

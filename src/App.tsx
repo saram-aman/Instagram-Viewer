@@ -1,18 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Headers from './Components/Headers/Headers';
-import User from './Components/User/User';
-import Story from './Components/Story/Story';
-import Posts from './Components/Posts/Posts';
-import Reels from './Components/Reels/Reels';
-import { InstagramProfile, InstagramPost, InstagramStory, InstagramReel } from './types/instagram';
+import { InstagramProfile, InstagramPost } from './types/instagram';
 import instagramService from './Services/instagram.service';
 
 function App() {
     const [username, setUsername] = useState<string>('');
     const [profile, setProfile] = useState<InstagramProfile | null>(null);
     const [posts, setPosts] = useState<InstagramPost[]>([]);
-    const [stories, setStories] = useState<InstagramStory[]>([]);
-    const [reels, setReels] = useState<InstagramReel[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 

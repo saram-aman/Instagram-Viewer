@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import './Section.css';
 
 class Section extends Component<any, any> {

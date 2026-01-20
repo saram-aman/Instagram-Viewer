@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import './Interactions.css';
 
 class Interactions extends Component<any, any> {

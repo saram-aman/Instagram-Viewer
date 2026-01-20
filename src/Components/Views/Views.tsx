@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import './Views.css';
 
 class Views extends Component<any, any> {

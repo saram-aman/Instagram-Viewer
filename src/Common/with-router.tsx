@@ -1,4 +1,4 @@
-import React, { ComponentType } from "react"
+import { ComponentType } from "react"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { Location, Path } from 'history'
 import { Params } from "react-router"

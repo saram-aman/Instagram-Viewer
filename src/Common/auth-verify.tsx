@@ -1,7 +1,12 @@
-import React, { useEffect } from "react"
+import { useEffect } from "react"
 import withRouter from "./with-router"
 
-const parseJwt = (token: string): any => {
+interface JwtPayload {
+    exp: number;
+    [key: string]: any;
+}
+
+const parseJwt = (token: string): JwtPayload | null => {
     try{
         return JSON.parse(atob(token.split(".")[0]))
     } catch (e){
@@ -9,19 +14,26 @@ const parseJwt = (token: string): any => {
     }
 }
 
-const AuthVerify = (props: any): any => {
-    const location = props.router.location()
+interface AuthVerifyProps {
+    logOut: () => void;
+    router: {
+        location: () => any;
+    };
+}
+
+const AuthVerify = ({ logOut, router }: AuthVerifyProps): JSX.Element => {
+    const location = router.location()
 
     useEffect(() => {
         const userString = localStorage.getItem('user')
         if(userString) {
             const user = JSON.parse(userString)
-            const decodedJtw = parseJwt(user.token)
-            if(decodedJtw.exp * 1000 < Date.now()){
-                props.logOut()
+            const decodedJwt = parseJwt(user.token)
+            if(decodedJwt && decodedJwt.exp * 1000 < Date.now()){
+                logOut()
             }
         }
-    }, [location])
+    }, [location, logOut])
     return <></>
 }
 
