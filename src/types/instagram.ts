@@ -1,3 +1,9 @@
+export interface InstagramPostPreview {
+    id: string;
+    permalink: string;
+    is_video: boolean;
+}
+
 export interface InstagramSearchResult {
     profile: {
         username: string;
@@ -18,11 +24,7 @@ export interface InstagramSearchResult {
         following_count: number;
         full_name: string;
     };
-    posts: Array<{
-        id: string;
-        permalink: string;
-        is_video: boolean;
-    }>;
+    posts: InstagramPostPreview[];
     status: 'success' | 'error';
     search_metadata: {
         engine: string;
@@ -129,6 +131,7 @@ export interface InstagramHighlight {
 }
 
 export interface InstagramProfile {
+    id: string;
     username: string;
     name: string;
     avatar: string;
@@ -208,4 +211,5 @@ export interface InstagramProfile {
             };
         }>;
     };
+    profile_pic_url: string;
 }

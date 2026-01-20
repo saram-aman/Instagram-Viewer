@@ -18,36 +18,37 @@ function App() {
 
         try {
             // Fetch profile data
-            const response = await instagramService.searchProfile(username);
-            console.log("API Response:", response);
+            const { profile: profileData, posts: postsData } = await instagramService.searchProfile(username);
+            console.log("API Response:", { profile: profileData, posts: postsData });
             
-            // Update profile data
-            const profileData = response.profile;
+            // Update profile data with all required properties
             setProfile({
+                id: profileData.id || '', // Add default empty string for id
                 username: profileData.username,
                 name: profileData.name,
                 avatar: profileData.avatar,
-                avatar_hd: profileData.avatar_hd,
+                avatar_hd: profileData.avatar_hd || profileData.avatar, // Fallback to avatar if avatar_hd is not available
                 followers: profileData.followers,
                 following: profileData.following,
                 posts: profileData.posts,
-                is_business: profileData.is_business,
+                is_business: profileData.is_business || false,
                 is_private: profileData.is_private,
-                is_verified: profileData.is_verified,
+                is_verified: profileData.is_verified || false,
                 website: profileData.website,
                 biography: profileData.biography,
                 external_url: profileData.external_url,
-                media_count: profileData.media_count,
-                follower_count: profileData.follower_count,
-                following_count: profileData.following_count,
-                full_name: profileData.full_name
+                media_count: profileData.media_count || 0,
+                follower_count: profileData.follower_count || 0,
+                following_count: profileData.following_count || 0,
+                full_name: profileData.full_name || profileData.username, // Fallback to username if full_name is not available
+                profile_pic_url: profileData.avatar // Add profile_pic_url which is required by InstagramProfile
             });
 
             // Update posts
-            setPosts((response.posts || []).map((post: any) => ({
+            setPosts(postsData.map(post => ({
                 id: post.id,
                 shortcode: post.permalink.split('/').filter(Boolean).pop() || '',
-                display_url: '', // Not provided in the response
+                display_url: post.permalink, // Using permalink as fallback for display_url
                 is_video: post.is_video,
                 video_url: post.permalink,
                 video_view_count: 0, // Not provided in the response
