@@ -54,16 +54,20 @@ class InstagramService {
   async searchProfile(username: string): Promise<{ profile: InstagramProfile; posts: InstagramPost[] }> {
     try {
       // Get profile data
-      const profileResponse = await this.axiosInstance.post<ApiResponse<ProfileResponse>>('/profile', {
+      const profileResponse = await this.axiosInstance.post<{ result: ProfileResponse['user'] }>('/profile', {
         username
       });
 
       if (profileResponse.status !== 200) {
-        throw new Error(`API Error: ${profileResponse.status} - ${profileResponse.statusText}`);
+        throw new Error(`API Error: ${profileResponse.status} - ${JSON.stringify(profileResponse.data)}`);
       }
 
-      const profileData = profileResponse.data.data.user;
+      const profileData = profileResponse.data.result;
       
+      if (!profileData) {
+        throw new Error('No profile data found in response');
+      }
+
       // Get posts
       const postsResponse = await this.getUserPosts(username);
 
@@ -97,15 +101,19 @@ class InstagramService {
 
   async getProfile(username: string): Promise<InstagramProfile> {
     try {
-      const response = await this.axiosInstance.post<ApiResponse<ProfileResponse>>('/profile', {
+      const response = await this.axiosInstance.post<{ result: ProfileResponse['user'] }>('/profile', {
         username
       });
 
       if (response.status !== 200) {
-        throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+        throw new Error(`API Error: ${response.status} - ${JSON.stringify(response.data)}`);
       }
 
-      return this.mapToInstagramProfile(response.data.data.user);
+      if (!response.data.result) {
+        throw new Error('No profile data found in response');
+      }
+
+      return this.mapToInstagramProfile(response.data.result);
     } catch (error) {
       console.error('Error fetching profile:', error);
       throw new Error('Failed to fetch profile');
