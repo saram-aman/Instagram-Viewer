@@ -15,7 +15,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, activeTab, onTab
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="bg-white shadow-sm rounded-2xl p-6 mb-6"
+      className="bg-white/10 backdrop-blur-lg border border-white/20 shadow-2xl rounded-3xl p-6 mb-6"
     >
       <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-12">
         {/* Profile Picture */}
@@ -54,7 +54,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, activeTab, onTab
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
-              className="text-2xl md:text-3xl font-bold text-gray-900"
+              className="text-2xl md:text-3xl font-bold text-white"
             >
               {profile.username}
             </motion.h1>
@@ -100,8 +100,8 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, activeTab, onTab
                 whileHover={{ y: -5 }}
                 className="text-center cursor-pointer"
               >
-                <div className="font-bold text-gray-900 text-lg">{formatNumber(stat.value)}</div>
-                <div className="text-gray-500 text-sm">{stat.label}</div>
+                <div className="font-bold text-white text-lg">{formatNumber(stat.value)}</div>
+                <div className="text-gray-300 text-sm">{stat.label}</div>
               </motion.div>
             ))}
           </motion.div>
@@ -113,9 +113,9 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, activeTab, onTab
             transition={{ delay: 0.5 }}
             className="mb-4"
           >
-            <h2 className="font-semibold text-gray-900">{profile.full_name}</h2>
+            <h2 className="font-semibold text-white">{profile.full_name}</h2>
             {profile.biography && (
-              <p className="text-gray-800 mt-1 whitespace-pre-line">{profile.biography}</p>
+              <p className="text-gray-300 mt-1 whitespace-pre-line">{profile.biography}</p>
             )}
             {profile.website && (
               <motion.a
@@ -123,7 +123,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, activeTab, onTab
                 href={profile.website.startsWith('http') ? profile.website : `https://${profile.website}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-500 hover:underline inline-block mt-2"
+                className="text-purple-300 hover:text-purple-200 inline-block mt-2"
               >
                 {profile.website}
               </motion.a>
@@ -137,7 +137,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, activeTab, onTab
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.6 }}
-        className="border-t border-gray-200 mt-6 pt-4"
+        className="border-t border-white/20 mt-6 pt-4"
       >
         <nav className="flex space-x-8">
           {[
@@ -153,8 +153,8 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, activeTab, onTab
               whileTap={{ y: 0 }}
               className={`py-2 px-4 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === tab.id
-                  ? 'border-purple-500 text-purple-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? 'border-purple-400 text-purple-300'
+                  : 'border-transparent text-gray-400 hover:text-gray-300 hover:border-white/30'
               }`}
             >
               <div className="flex items-center space-x-2">

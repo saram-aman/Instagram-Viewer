@@ -21,7 +21,7 @@ const Story: React.FC<StoryProps> = ({ stories }) => {
   return (
     <>
       <div className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200">
+        <h2 className="text-xl font-semibold text-white mb-4 pb-2 border-b border-white/20">
           Stories
         </h2>
         <div className="relative">
@@ -82,7 +82,7 @@ const Story: React.FC<StoryProps> = ({ stories }) => {
                     )}
                     <div className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/20 transition-all duration-300" />
                   </div>
-                  <span className="text-xs mt-2 text-gray-600 truncate max-w-full px-1">
+                  <span className="text-xs mt-2 text-gray-300 truncate max-w-full px-1">
                     {story.owner?.username || 'story'}
                   </span>
                 </motion.div>

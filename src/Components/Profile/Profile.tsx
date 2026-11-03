@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { InstagramProfile, InstagramPost } from '../../types/instagram';
 import ProfileHeader from './ProfileHeader';
 import PostGrid from '../Posts/PostGrid';
@@ -26,7 +27,7 @@ const Profile: React.FC<ProfileProps> = ({
   }, []);
 
   if (!isClient) {
-    return null; // Prevent hydration issues
+    return null;
   }
 
   const renderTabContent = () => {
@@ -35,35 +36,52 @@ const Profile: React.FC<ProfileProps> = ({
     switch (activeTab) {
       case 'posts':
         return (
-          <PostGrid 
-            posts={posts} 
-            loading={loading} 
-            onPostClick={(post) => {
-              // Handle post click (e.g., open in modal)
-              console.log('Post clicked:', post);
-            }}
-          />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <PostGrid 
+              posts={posts} 
+              loading={loading} 
+              onPostClick={(post) => {
+                console.log('Post clicked:', post);
+              }}
+            />
+          </motion.div>
         );
       case 'reels':
         return (
-          <div className="py-12 text-center">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="py-12 text-center"
+          >
             <h3 className="text-xl font-semibold text-gray-700">Reels Coming Soon</h3>
             <p className="text-gray-500 mt-2">Reels will be displayed here when available.</p>
-          </div>
+          </motion.div>
         );
       case 'saved':
         return (
-          <div className="py-12 text-center">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="py-12 text-center"
+          >
             <h3 className="text-xl font-semibold text-gray-700">Saved Posts</h3>
             <p className="text-gray-500 mt-2">Your saved posts will appear here.</p>
-          </div>
+          </motion.div>
         );
       case 'tagged':
         return (
-          <div className="py-12 text-center">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="py-12 text-center"
+          >
             <h3 className="text-xl font-semibold text-gray-700">Tagged Posts</h3>
             <p className="text-gray-500 mt-2">Posts you&apos;re tagged in will appear here.</p>
-          </div>
+          </motion.div>
         );
       default:
         return null;
@@ -102,7 +120,7 @@ const Profile: React.FC<ProfileProps> = ({
   if (!profile) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-        <div className="bg-white p-8 rounded-lg shadow-sm">
+        <div className="bg-white p-8 rounded-2xl shadow-lg">
           <svg
             className="mx-auto h-12 w-12 text-gray-400"
             fill="none"
@@ -124,34 +142,29 @@ const Profile: React.FC<ProfileProps> = ({
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Profile Header */}
-        <ProfileHeader 
-          profile={profile} 
-          activeTab={activeTab} 
-          onTabChange={onTabChange} 
-        />
+    <div className="space-y-6">
+      {/* Profile Header */}
+      <ProfileHeader 
+        profile={profile} 
+        activeTab={activeTab} 
+        onTabChange={onTabChange} 
+      />
 
-        {/* Highlights */}
+      {/* Highlights */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+      >
         <Highlights 
           highlights={profile.edge_highlight_reels?.edges?.map(edge => edge.node) || []} 
           loading={loading} 
         />
+      </motion.div>
 
-        {/* Tab Content */}
-        <div className="mt-8">
-          {renderTabContent()}
-        </div>
-
-        {/* Floating Action Button for Mobile */}
-        <div className="fixed bottom-6 right-6 md:hidden">
-          <button className="bg-blue-500 text-white p-4 rounded-full shadow-lg hover:bg-blue-600 transition-colors">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-          </button>
-        </div>
+      {/* Tab Content */}
+      <div className="mt-6">
+        {renderTabContent()}
       </div>
     </div>
   );

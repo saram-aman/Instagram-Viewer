@@ -157,14 +157,15 @@ function App() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
+        <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-pink-800 animate-gradient">
+            <div className="absolute inset-0 bg-black/20"></div>
             <Headers
                 username={username}
                 setUsername={setUsername}
                 onSearch={handleSearch}
                 onFocusChange={setSearchFocused}
             />
-            <main className="container mx-auto px-4 py-8 max-w-6xl">
+            <main className="container mx-auto px-4 py-8 max-w-6xl relative z-10">
                 <AnimatePresence>
                     {error && (
                         <motion.div
@@ -172,7 +173,7 @@ function App() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -20 }}
                             transition={{ duration: 0.3 }}
-                            className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg shadow-sm"
+                            className="bg-red-500/90 backdrop-blur-sm border-l-4 border-red-300 text-white p-4 mb-6 rounded-2xl shadow-xl"
                             role="alert"
                         >
                             <div className="flex items-center">
@@ -185,19 +186,19 @@ function App() {
 
                 {loading ? (
                     <div className="space-y-8">
-                        <div className="bg-white rounded-2xl shadow-sm p-6">
+                        <div className="bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl p-6 border border-white/20">
                             <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
-                                <Skeleton circle width={150} height={150} />
+                                <Skeleton circle width={150} height={150} baseColor="#ffffff" highlightColor="#f0f0f0" />
                                 <div className="w-full space-y-3">
-                                    <Skeleton width={200} height={28} />
-                                    <Skeleton width={150} height={24} />
-                                    <Skeleton width={300} height={20} count={3} />
+                                    <Skeleton width={200} height={28} baseColor="#ffffff" highlightColor="#f0f0f0" />
+                                    <Skeleton width={150} height={24} baseColor="#ffffff" highlightColor="#f0f0f0" />
+                                    <Skeleton width={300} height={20} count={3} baseColor="#ffffff" highlightColor="#f0f0f0" />
                                 </div>
                             </div>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                             {[...Array(6)].map((_, i) => (
-                                <Skeleton key={i} height={300} className="rounded-xl" />
+                                <Skeleton key={i} height={300} className="rounded-2xl" baseColor="#ffffff" highlightColor="#f0f0f0" />
                             ))}
                         </div>
                     </div>
@@ -208,11 +209,18 @@ function App() {
                         className="text-center py-16 px-4"
                     >
                         <div className="max-w-md mx-auto">
-                            <div className="w-20 h-20 bg-gradient-to-r from-indigo-400 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                                <MagnifyingGlassIcon className="h-10 w-10 text-white" />
-                            </div>
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Search for an Instagram profile</h2>
-                            <p className="text-gray-500 mb-8">Enter a username to view profile details, stories, highlights, and posts</p>
+                            <motion.div
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                                className="w-24 h-24 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-2xl animate-float"
+                            >
+                                <MagnifyingGlassIcon className="h-12 w-12 text-white" />
+                            </motion.div>
+                            <h2 className="text-4xl font-bold text-white mb-4 animate-gradient-text bg-gradient-to-r from-pink-300 via-purple-300 to-indigo-300 bg-clip-text text-transparent">
+                                Instagram Viewer
+                            </h2>
+                            <p className="text-gray-300 mb-8 text-lg">Explore profiles, stories, highlights, and posts with a modern experience</p>
                             <div className="relative max-w-md mx-auto">
                                 <input
                                     type="text"
@@ -220,13 +228,13 @@ function App() {
                                     onChange={(e) => setUsername(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleSearch(e)}
                                     onFocus={() => setSearchFocused(true)}
-                                    className="w-full px-6 py-4 pr-12 rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent shadow-sm"
-                                    placeholder="Search by username..."
+                                    className="w-full px-6 py-4 pr-14 rounded-2xl bg-white/10 backdrop-blur-lg border border-white/20 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent shadow-xl"
+                                    placeholder="Enter Instagram username..."
                                 />
                                 <button
                                     onClick={handleSearch}
                                     disabled={!username.trim()}
-                                    className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-gradient-to-r from-purple-500 to-indigo-600 text-white p-2 rounded-full hover:opacity-90 disabled:opacity-50 transition-opacity"
+                                    className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-gradient-to-r from-pink-500 to-purple-600 text-white p-2.5 rounded-xl hover:opacity-90 disabled:opacity-50 transition-all hover:scale-105 shadow-lg"
                                 >
                                     <MagnifyingGlassIcon className="h-5 w-5" />
                                 </button>
@@ -234,7 +242,7 @@ function App() {
                         </div>
                     </motion.div>
                 ) : profile ? (
-                    <div className="max-w-4xl mx-auto space-y-8">
+                    <div className="max-w-5xl mx-auto space-y-6">
                         <motion.div
                             variants={containerVariants}
                             initial="hidden"
@@ -266,8 +274,8 @@ function App() {
                     </div>
                 ) : (
                     <div className="text-center py-12">
-                        <h2 className="text-2xl font-semibold text-gray-700">Search for an Instagram profile</h2>
-                        <p className="text-gray-500 mt-2">Enter a username above to get started</p>
+                        <h2 className="text-2xl font-semibold text-white">Search for an Instagram profile</h2>
+                        <p className="text-gray-300 mt-2">Enter a username above to get started</p>
                     </div>
                 )}
             </main>

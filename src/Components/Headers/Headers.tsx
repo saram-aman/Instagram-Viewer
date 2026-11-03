@@ -70,13 +70,13 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
     };
 
     return (
-        <header className="bg-white shadow-sm sticky top-0 z-50">
+        <header className="bg-white/10 backdrop-blur-lg border-b border-white/20 sticky top-0 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between h-16">
                     {/* Logo */}
                     <div className="flex items-center">
                         <div className="flex-shrink-0 flex items-center">
-                            <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent">
+                            <span className="text-2xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
                                 InstaView
                             </span>
                         </div>
@@ -93,7 +93,7 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                                     ref={searchInputRef}
                                     id="search"
                                     name="search"
-                                    className={`block w-full pl-10 pr-3 py-2 border ${searchFocused ? 'border-purple-500' : 'border-gray-300'} rounded-full bg-gray-50 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent sm:text-sm transition-colors duration-200`}
+                                    className={`block w-full pl-10 pr-3 py-2 border ${searchFocused ? 'border-purple-400' : 'border-white/30'} rounded-full bg-white/10 backdrop-blur-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent sm:text-sm transition-colors duration-200`}
                                     placeholder="Search profiles..."
                                     type="search"
                                     value={username}
@@ -110,7 +110,7 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                                             searchInputRef.current?.focus();
                                         }}
                                     >
-                                        <XMarkIcon className="h-5 w-5 text-gray-400 hover:text-gray-500" aria-hidden="true" />
+                                        <XMarkIcon className="h-5 w-5 text-gray-400 hover:text-gray-300" aria-hidden="true" />
                                     </button>
                                 )}
                             </form>
@@ -123,7 +123,7 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                         <div className="md:hidden mr-2">
                             <button
                                 type="button"
-                                className="bg-white p-2 rounded-full text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+                                className="bg-white/10 backdrop-blur-sm p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
                                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                             >
                                 <span className="sr-only">Open menu</span>
@@ -135,7 +135,7 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                         <div className="md:hidden mr-2">
                             <button
                                 type="button"
-                                className="bg-white p-2 rounded-full text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+                                className="bg-white/10 backdrop-blur-sm p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
                                 onClick={handleMobileSearchClick}
                             >
                                 <span className="sr-only">Search</span>
@@ -148,14 +148,14 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                             <div>
                                 <button
                                     type="button"
-                                    className="bg-white rounded-full flex text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+                                    className="bg-white/10 backdrop-blur-sm rounded-full flex text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
                                     id="user-menu"
                                     aria-expanded="false"
                                     aria-haspopup="true"
                                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                                 >
                                     <span className="sr-only">Open user menu</span>
-                                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white">
+                                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center text-white">
                                         <UserCircleIcon className="h-6 w-6" />
                                     </div>
                                 </button>
@@ -168,7 +168,7 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                                         animate="visible"
                                         exit="exit"
                                         variants={menuVariants}
-                                        className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                        className="origin-top-right absolute right-0 mt-2 w-48 rounded-xl shadow-2xl bg-white/10 backdrop-blur-lg border border-white/20 focus:outline-none"
                                         role="menu"
                                         aria-orientation="vertical"
                                         aria-labelledby="user-menu"
@@ -176,18 +176,18 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                                         <div className="py-1" role="none">
                                             <a
                                                 href="#"
-                                                className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                                className="flex items-center px-4 py-2 text-sm text-white hover:bg-white/10"
                                                 role="menuitem"
                                             >
-                                                <UserIconOutline className="mr-3 h-5 w-5 text-gray-400" />
+                                                <UserIconOutline className="mr-3 h-5 w-5 text-gray-300" />
                                                 Your Profile
                                             </a>
                                             <a
                                                 href="#"
-                                                className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                                className="flex items-center px-4 py-2 text-sm text-white hover:bg-white/10"
                                                 role="menuitem"
                                             >
-                                                <svg className="mr-3 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <svg className="mr-3 h-5 w-5 text-gray-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                 </svg>
@@ -195,7 +195,7 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                                             </a>
                                             <a
                                                 href="#"
-                                                className="flex items-center px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                                                className="flex items-center px-4 py-2 text-sm text-red-400 hover:bg-white/10"
                                                 role="menuitem"
                                             >
                                                 <ArrowRightOnRectangleIcon className="mr-3 h-5 w-5 text-red-400" />
@@ -228,7 +228,7 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                                 ref={searchInputRef}
                                 id="mobile-search"
                                 name="mobile-search"
-                                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent sm:text-sm"
+                                className="block w-full pl-10 pr-3 py-2 border border-white/30 rounded-full bg-white/10 backdrop-blur-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent sm:text-sm"
                                 placeholder="Search profiles..."
                                 type="search"
                                 value={username}
@@ -246,7 +246,7 @@ const Header: React.FC<HeadersProps> = ({ username, setUsername, onSearch, onFoc
                                         searchInputRef.current?.focus();
                                     }}
                                 >
-                                    <XMarkIcon className="h-5 w-5 text-gray-400 hover:text-gray-500" aria-hidden="true" />
+                                    <XMarkIcon className="h-5 w-5 text-gray-400 hover:text-gray-300" aria-hidden="true" />
                                 </button>
                             )}
                         </form>

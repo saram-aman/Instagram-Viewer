@@ -40,14 +40,14 @@ const PostModal: React.FC<PostModalProps> = ({ post, onClose }) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+        className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
         onClick={onClose}
       >
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col md:flex-row"
+          className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col md:flex-row shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Image/Video Section */}
@@ -69,9 +69,9 @@ const PostModal: React.FC<PostModalProps> = ({ post, onClose }) => {
           </div>
 
           {/* Details Section */}
-          <div className="w-full md:w-96 flex flex-col bg-white">
+          <div className="w-full md:w-96 flex flex-col bg-white/10 backdrop-blur-lg">
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b">
+            <div className="flex items-center justify-between p-4 border-b border-white/20">
               <div className="flex items-center gap-3">
                 <img
                   src={post.owner?.profile_pic_url}
@@ -79,34 +79,34 @@ const PostModal: React.FC<PostModalProps> = ({ post, onClose }) => {
                   className="w-10 h-10 rounded-full object-cover"
                 />
                 <div>
-                  <p className="font-semibold text-gray-900">{post.owner?.username}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="font-semibold text-white">{post.owner?.username}</p>
+                  <p className="text-xs text-gray-400">
                     {new Date(post.taken_at_timestamp * 1000).toLocaleDateString()}
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                className="p-2 hover:bg-white/10 rounded-full transition-colors"
               >
-                <XMarkIcon className="w-5 h-5 text-gray-600" />
+                <XMarkIcon className="w-5 h-5 text-white" />
               </button>
             </div>
 
             {/* Caption */}
             <div className="flex-1 overflow-y-auto p-4">
-              <p className="text-gray-800 whitespace-pre-wrap">
-                <span className="font-semibold">{post.owner?.username}</span> {caption}
+              <p className="text-gray-200 whitespace-pre-wrap">
+                <span className="font-semibold text-white">{post.owner?.username}</span> {caption}
               </p>
             </div>
 
             {/* Actions */}
-            <div className="p-4 border-t">
+            <div className="p-4 border-t border-white/20">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-4">
                   <button
                     onClick={handleLike}
-                    className={`p-2 rounded-full transition-colors ${liked ? 'text-red-500' : 'text-gray-700 hover:bg-gray-100'}`}
+                    className={`p-2 rounded-full transition-colors ${liked ? 'text-red-400' : 'text-gray-300 hover:bg-white/10'}`}
                   >
                     {liked ? (
                       <HeartSolidIcon className="w-6 h-6" />
@@ -114,16 +114,16 @@ const PostModal: React.FC<PostModalProps> = ({ post, onClose }) => {
                       <HeartIcon className="w-6 h-6" />
                     )}
                   </button>
-                  <button className="p-2 text-gray-700 hover:bg-gray-100 rounded-full transition-colors">
+                  <button className="p-2 text-gray-300 hover:bg-white/10 rounded-full transition-colors">
                     <ChatBubbleLeftIcon className="w-6 h-6" />
                   </button>
-                  <button className="p-2 text-gray-700 hover:bg-gray-100 rounded-full transition-colors">
+                  <button className="p-2 text-gray-300 hover:bg-white/10 rounded-full transition-colors">
                     <ShareIcon className="w-6 h-6" />
                   </button>
                 </div>
                 <button
                   onClick={handleSave}
-                  className={`p-2 rounded-full transition-colors ${saved ? 'text-yellow-500' : 'text-gray-700 hover:bg-gray-100'}`}
+                  className={`p-2 rounded-full transition-colors ${saved ? 'text-yellow-400' : 'text-gray-300 hover:bg-white/10'}`}
                 >
                   {saved ? (
                     <BookmarkSolidIcon className="w-6 h-6" />
@@ -135,10 +135,10 @@ const PostModal: React.FC<PostModalProps> = ({ post, onClose }) => {
 
               {/* Stats */}
               <div className="space-y-2">
-                <p className="font-semibold text-gray-900">
+                <p className="font-semibold text-white">
                   {likes.toLocaleString()} likes
                 </p>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-400">
                   {post.edge_media_to_comment?.count || 0} comments
                 </p>
               </div>
@@ -148,7 +148,7 @@ const PostModal: React.FC<PostModalProps> = ({ post, onClose }) => {
                 href={post.permalink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 block w-full text-center py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg font-medium hover:opacity-90 transition-opacity"
+                className="mt-4 block w-full text-center py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
               >
                 View on Instagram
               </a>

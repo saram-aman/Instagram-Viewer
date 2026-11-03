@@ -41,10 +41,10 @@ const Status: React.FC<StatusProps> = ({ profile }) => {
       variants={statusVariants}
       initial="hidden"
       animate="visible"
-      className="bg-white rounded-2xl shadow-sm p-6 mb-6"
+      className="bg-white/10 backdrop-blur-lg border border-white/20 shadow-2xl rounded-3xl p-6 mb-6"
     >
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-800">Account Status</h3>
+        <h3 className="text-lg font-semibold text-white">Account Status</h3>
         <motion.div
           whileHover={{ scale: 1.05 }}
           className={`px-4 py-2 rounded-full bg-gradient-to-r ${getStatusColor()} text-white text-sm font-medium shadow-md`}
@@ -56,49 +56,49 @@ const Status: React.FC<StatusProps> = ({ profile }) => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <motion.div
           whileHover={{ y: -5 }}
-          className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 text-center"
+          className="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center border border-white/10"
         >
-          <div className="text-2xl font-bold text-purple-600 mb-1">
+          <div className="text-2xl font-bold text-white mb-1">
             {profile.follower_count.toLocaleString()}
           </div>
-          <div className="text-sm text-gray-600">Followers</div>
+          <div className="text-sm text-gray-300">Followers</div>
         </motion.div>
 
         <motion.div
           whileHover={{ y: -5 }}
-          className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 text-center"
+          className="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center border border-white/10"
         >
-          <div className="text-2xl font-bold text-blue-600 mb-1">
+          <div className="text-2xl font-bold text-white mb-1">
             {profile.following_count.toLocaleString()}
           </div>
-          <div className="text-sm text-gray-600">Following</div>
+          <div className="text-sm text-gray-300">Following</div>
         </motion.div>
 
         <motion.div
           whileHover={{ y: -5 }}
-          className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 text-center"
+          className="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center border border-white/10"
         >
-          <div className="text-2xl font-bold text-green-600 mb-1">
+          <div className="text-2xl font-bold text-white mb-1">
             {profile.media_count.toLocaleString()}
           </div>
-          <div className="text-sm text-gray-600">Posts</div>
+          <div className="text-sm text-gray-300">Posts</div>
         </motion.div>
 
         <motion.div
           whileHover={{ y: -5 }}
-          className="bg-gradient-to-br from-orange-50 to-yellow-50 rounded-xl p-4 text-center"
+          className="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center border border-white/10"
         >
-          <div className="text-2xl font-bold text-orange-600 mb-1">
+          <div className="text-2xl font-bold text-white mb-1">
             {profile.is_verified ? '✓' : '○'}
           </div>
-          <div className="text-sm text-gray-600">Verified</div>
+          <div className="text-sm text-gray-300">Verified</div>
         </motion.div>
       </div>
 
-      <div className="mt-4 pt-4 border-t border-gray-100">
+      <div className="mt-4 pt-4 border-t border-white/10">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-500">Account Type</span>
-          <span className={`font-medium ${profile.is_business ? 'text-purple-600' : 'text-gray-700'}`}>
+          <span className="text-gray-400">Account Type</span>
+          <span className={`font-medium ${profile.is_business ? 'text-purple-300' : 'text-gray-300'}`}>
             {profile.is_business ? 'Business Account' : 'Personal Account'}
           </span>
         </div>
