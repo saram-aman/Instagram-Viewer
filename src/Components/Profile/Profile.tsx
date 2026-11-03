@@ -62,7 +62,7 @@ const Profile: React.FC<ProfileProps> = ({
         return (
           <div className="py-12 text-center">
             <h3 className="text-xl font-semibold text-gray-700">Tagged Posts</h3>
-            <p className="text-gray-500 mt-2">Posts you're tagged in will appear here.</p>
+            <p className="text-gray-500 mt-2">Posts you&apos;re tagged in will appear here.</p>
           </div>
         );
       default:

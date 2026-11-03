@@ -118,7 +118,6 @@ class InstagramService {
   }
 
   private mapToInstagramProfile(data: any): InstagramProfile {
-    // Helper function to map posts
     const mapPosts = (edges: any[] = []) => {
       return edges.map(edge => ({
         node: {
