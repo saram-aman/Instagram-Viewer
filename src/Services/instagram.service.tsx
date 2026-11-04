@@ -136,7 +136,7 @@ class InstagramService {
   async searchProfile(username: string): Promise<{ profile: InstagramProfile; posts: InstagramPost[] }> {
     try {
       if (!API_CONFIG.SOCIALCRAWL_API_KEY) {
-        throw new Error('SocialCrawl API key is not configured. Please add VITE_SOCIALCRAWL_API_KEY to your environment variables.');
+        throw new Error('SocialCrawl API key is not configured. Please add SOCIALCRAWL_API_KEY to your .env file and restart the development server.');
       }
 
       // Get profile data

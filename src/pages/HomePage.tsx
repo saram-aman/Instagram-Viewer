@@ -77,7 +77,7 @@ const HomePage: React.FC = () => {
   };
 
   const stats = [
-    { label: 'API Endpoints', value: '37', icon: '⚡' },
+    { label: 'Live Updates', value: 'On', icon: '⚡' },
     { label: 'Profile Data', value: '100%', icon: '👤' },
     { label: 'Stories', value: 'Live', icon: '📸' },
     { label: 'Reels', value: 'HD', icon: '🎬' },
@@ -108,7 +108,7 @@ const HomePage: React.FC = () => {
           {/* Badge */}
           <motion.div variants={itemVariants} className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold" style={{ background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)', color: '#a78bfa' }}>
             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            37 Instagram APIs — Live & Connected
+            Instagram data — Live & Connected
           </motion.div>
 
           {/* Main Heading */}
@@ -120,7 +120,7 @@ const HomePage: React.FC = () => {
           </motion.h1>
 
           <motion.p variants={itemVariants} className="text-lg mb-10 max-w-xl mx-auto leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Browse profiles, stories, reels, highlights, and more with real-time data from 37 Instagram API endpoints — all in one beautiful viewer.
+            Browse profiles, stories, reels, highlights, and more with real-time Instagram data — all in one beautiful viewer.
           </motion.p>
 
           {/* Search Bar */}
@@ -337,7 +337,7 @@ const HomePage: React.FC = () => {
           <h2 className="text-3xl font-black mb-3" style={{ color: 'var(--text-primary)' }}>
             Everything you need to <span className="text-gradient">explore Instagram</span>
           </h2>
-          <p style={{ color: 'var(--text-secondary)' }}>Powered by 37 real-time API endpoints</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Powered by real-time Instagram data</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {[
