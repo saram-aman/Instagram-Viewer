@@ -102,44 +102,11 @@ function App() {
             setProfile(profile);
 
             // Update posts
-            setPosts(postsData.map(post => ({
-                id: post.id,
-                shortcode: post.permalink.split('/').filter(Boolean).pop() || '',
-                display_url: post.permalink,
-                is_video: post.is_video,
-                video_url: post.permalink,
-                video_view_count: 0,
-                edge_media_preview_like: {
-                    count: 0
-                },
-                edge_media_to_comment: {
-                    count: 0
-                },
-                edge_media_to_caption: {
-                    edges: []
-                },
-                taken_at_timestamp: 0,
-                owner: {
-                    id: post.owner?.id || '',
-                    username: profileData.username,
-                    profile_pic_url: profileData.avatar_hd || profileData.avatar
-                },
-                permalink: post.permalink
-            })));
+            setPosts(postsData);
 
-            // Mock stories for demo (in real app, fetch from API)
-            setStories([
-                {
-                    id: 'story-1',
-                    display_url: profileData.avatar_hd || profileData.avatar,
-                    owner: {
-                        id: profileData.id,
-                        username: profileData.username,
-                        profile_pic_url: profileData.avatar_hd || profileData.avatar
-                    },
-                    taken_at_timestamp: Date.now() / 1000
-                }
-            ]);
+            // Fetch stories from API
+            const storiesData = await instagramService.getStories(username);
+            setStories(storiesData);
 
         } catch (err) {
             console.error('Error fetching data:', err);

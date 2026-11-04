@@ -81,6 +81,7 @@ export interface InstagramStory {
     display_url: string;
     video_duration?: number;
     video_url?: string;
+    is_video: boolean;
     owner: {
         id: string;
         username: string;

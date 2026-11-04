@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { InstagramProfile, InstagramPost } from '../../types/instagram';
+import { InstagramProfile, InstagramPost, InstagramHighlight } from '../../types/instagram';
 import ProfileHeader from './ProfileHeader';
 import PostGrid from '../Posts/PostGrid';
 import Highlights from '../Highlights/Highlights';
+import instagramService from '../../Services/instagram.service';
 
 interface ProfileProps {
   profile: InstagramProfile | null;
@@ -21,10 +22,17 @@ const Profile: React.FC<ProfileProps> = ({
   activeTab,
 }) => {
   const [isClient, setIsClient] = useState(false);
+  const [highlights, setHighlights] = useState<InstagramHighlight[]>([]);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  useEffect(() => {
+    if (profile && profile.username) {
+      instagramService.getHighlights(profile.username).then(setHighlights).catch(console.error);
+    }
+  }, [profile]);
 
   if (!isClient) {
     return null;
@@ -157,7 +165,7 @@ const Profile: React.FC<ProfileProps> = ({
         transition={{ delay: 0.2 }}
       >
         <Highlights 
-          highlights={profile.edge_highlight_reels?.edges?.map(edge => edge.node) || []} 
+          highlights={highlights} 
           loading={loading} 
         />
       </motion.div>
