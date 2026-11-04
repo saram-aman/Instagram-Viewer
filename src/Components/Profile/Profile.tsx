@@ -4,6 +4,7 @@ import { InstagramProfile, InstagramPost, InstagramHighlight } from '../../types
 import ProfileHeader from './ProfileHeader';
 import PostGrid from '../Posts/PostGrid';
 import Highlights from '../Highlights/Highlights';
+import ReelsGrid from '../Reels/ReelsGrid';
 import instagramService from '../../Services/instagram.service';
 
 interface ProfileProps {
@@ -14,29 +15,43 @@ interface ProfileProps {
   activeTab: string;
 }
 
-const Profile: React.FC<ProfileProps> = ({
-  profile,
-  loading,
-  posts,
-  onTabChange,
-  activeTab,
-}) => {
-  const [isClient, setIsClient] = useState(false);
+const Profile: React.FC<ProfileProps> = ({ profile, loading, posts, onTabChange, activeTab }) => {
   const [highlights, setHighlights] = useState<InstagramHighlight[]>([]);
+  const [reels, setReels] = useState<InstagramPost[]>([]);
+  const [taggedPosts, setTaggedPosts] = useState<InstagramPost[]>([]);
+  const [reelsLoading, setReelsLoading] = useState(false);
+  const [taggedLoading, setTaggedLoading] = useState(false);
+  const [highlightsLoading, setHighlightsLoading] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
-  }, []);
+    if (!profile?.username) return;
 
-  useEffect(() => {
-    if (profile && profile.username) {
-      instagramService.getHighlights(profile.username).then(setHighlights).catch(console.error);
-    }
+    setHighlightsLoading(true);
+    instagramService.getHighlights(profile.username)
+      .then(setHighlights)
+      .catch(console.error)
+      .finally(() => setHighlightsLoading(false));
   }, [profile]);
 
-  if (!isClient) {
-    return null;
-  }
+  useEffect(() => {
+    if (!profile?.username) return;
+
+    if (activeTab === 'reels' && reels.length === 0) {
+      setReelsLoading(true);
+      instagramService.getProfileReels(profile.username)
+        .then(setReels)
+        .catch(console.error)
+        .finally(() => setReelsLoading(false));
+    }
+
+    if (activeTab === 'tagged' && taggedPosts.length === 0) {
+      setTaggedLoading(true);
+      instagramService.getTaggedPosts(profile.username)
+        .then(setTaggedPosts)
+        .catch(console.error)
+        .finally(() => setTaggedLoading(false));
+    }
+  }, [activeTab, profile, reels.length, taggedPosts.length]);
 
   const renderTabContent = () => {
     if (!profile) return null;
@@ -45,52 +60,63 @@ const Profile: React.FC<ProfileProps> = ({
       case 'posts':
         return (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            key="posts"
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.3 }}
           >
-            <PostGrid 
-              posts={posts} 
-              loading={loading} 
-              onPostClick={(post) => {
-                console.log('Post clicked:', post);
-              }}
+            <PostGrid
+              posts={posts}
+              loading={loading}
+              onPostClick={(post) => console.log('Post clicked:', post)}
             />
           </motion.div>
         );
+
       case 'reels':
         return (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="py-12 text-center"
+            key="reels"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
           >
-            <h3 className="text-xl font-semibold text-gray-700">Reels Coming Soon</h3>
-            <p className="text-gray-500 mt-2">Reels will be displayed here when available.</p>
+            <ReelsGrid reels={reels} loading={reelsLoading} />
           </motion.div>
         );
-      case 'saved':
-        return (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="py-12 text-center"
-          >
-            <h3 className="text-xl font-semibold text-gray-700">Saved Posts</h3>
-            <p className="text-gray-500 mt-2">Your saved posts will appear here.</p>
-          </motion.div>
-        );
+
       case 'tagged':
         return (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="py-12 text-center"
+            key="tagged"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
           >
-            <h3 className="text-xl font-semibold text-gray-700">Tagged Posts</h3>
-            <p className="text-gray-500 mt-2">Posts you&apos;re tagged in will appear here.</p>
+            <PostGrid
+              posts={taggedPosts}
+              loading={taggedLoading}
+              onPostClick={(post) => console.log('Tagged post clicked:', post)}
+            />
           </motion.div>
         );
+
+      case 'saved':
+        return (
+          <motion.div
+            key="saved"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="py-16 text-center"
+          >
+            <span className="text-5xl block mb-4">🔖</span>
+            <h3 className="text-lg font-bold mb-2" style={{ color: 'var(--text-primary)' }}>Saved Posts</h3>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              Saved posts require authentication to view.
+            </p>
+          </motion.div>
+        );
+
       default:
         return null;
     }
@@ -98,82 +124,42 @@ const Profile: React.FC<ProfileProps> = ({
 
   if (loading && !profile) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="animate-pulse">
-          <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-12">
-            <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-gray-200"></div>
-            <div className="flex-1 w-full space-y-4">
-              <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-              <div className="flex space-x-8">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-6 bg-gray-200 rounded w-16"></div>
-                ))}
-              </div>
-              <div className="space-y-2">
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-              </div>
+      <div className="glass-card p-6 space-y-4">
+        <div className="flex gap-6 items-start">
+          <div className="w-28 h-28 rounded-full skeleton flex-shrink-0" />
+          <div className="flex-1 space-y-3">
+            <div className="h-6 skeleton rounded w-40" />
+            <div className="flex gap-6">
+              {[...Array(3)].map((_, i) => <div key={i} className="h-10 skeleton rounded w-16" />)}
             </div>
-          </div>
-          <div className="mt-12 grid grid-cols-3 gap-6">
-            {[...Array(9)].map((_, i) => (
-              <div key={i} className="aspect-square bg-gray-200 rounded-md"></div>
-            ))}
+            <div className="h-4 skeleton rounded w-full" />
+            <div className="h-4 skeleton rounded w-3/4" />
           </div>
         </div>
       </div>
     );
   }
 
-  if (!profile) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-        <div className="bg-white p-8 rounded-2xl shadow-lg">
-          <svg
-            className="mx-auto h-12 w-12 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-            />
-          </svg>
-          <h3 className="mt-2 text-lg font-medium text-gray-900">No profile found</h3>
-          <p className="mt-1 text-sm text-gray-500">The requested profile could not be found.</p>
-        </div>
-      </div>
-    );
-  }
+  if (!profile) return null;
 
   return (
-    <div className="space-y-6">
-      {/* Profile Header */}
-      <ProfileHeader 
-        profile={profile} 
-        activeTab={activeTab} 
-        onTabChange={onTabChange} 
-      />
+    <div className="space-y-5">
+      <ProfileHeader profile={profile} activeTab={activeTab} onTabChange={onTabChange} />
 
       {/* Highlights */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-      >
-        <Highlights 
-          highlights={highlights} 
-          loading={loading} 
-        />
-      </motion.div>
+      {(highlights.length > 0 || highlightsLoading) && (
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="glass-card p-4"
+        >
+          <Highlights highlights={highlights} loading={highlightsLoading} />
+        </motion.div>
+      )}
 
       {/* Tab Content */}
-      <div className="mt-6">
-        {renderTabContent()}
-      </div>
+      <div>{renderTabContent()}</div>
     </div>
   );
 };
